@@ -1,0 +1,6 @@
+{
+  "name": "SentinelWin Security Monitor",
+  "description": "Real-time network anomaly detection and threshold-based alerting console for Windows 10 Pro x64 across Sector, Intranet, and Underground zones.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
