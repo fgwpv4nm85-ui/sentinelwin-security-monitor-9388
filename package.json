@@ -6,6 +6,10 @@
   "scripts": {
     "dev": "tsx server.ts",
     "build": "vite build",
+    "build:exe": "node scripts/build-exe.mjs",
+    "mobile:icons": "python3 scripts/generate-mobile-icons.py",
+    "mobile:android": "bash mobile/android-build.sh",
+    "mobile:ios": "bash mobile/ios-build.sh",
     "start": "node server.ts",
     "preview": "vite preview",
     "clean": "rm -rf dist server.js",

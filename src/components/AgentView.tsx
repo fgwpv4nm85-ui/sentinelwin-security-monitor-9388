@@ -1,8 +1,18 @@
-import { useMemo, useState } from 'react';
-import { Copy, Download, Plus, Trash2 } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
+import { Copy, Download, MonitorDown, Plus, Trash2 } from 'lucide-react';
 import { ZONE_META, ZONE_ORDER } from '../data/seed';
 import type { FirewallRule, ThresholdConfigMap, ZoneId } from '../types/security';
 import { buildFirewallCommand, buildPowerShellAgentScript } from '../utils/anomalyEngine';
+
+interface ExeInfo {
+  exists: boolean;
+  standalone?: boolean;
+  filename?: string;
+  target?: string;
+  sizeBytes?: number;
+  sha256?: string;
+  builtAt?: string;
+}
 
 interface AgentViewProps {
   thresholds: ThresholdConfigMap;
@@ -33,6 +43,22 @@ export function AgentView({
 }: AgentViewProps) {
   const [webhookUrl, setWebhookUrl] = useState('https://soc-relay.local/api/sentinel-alerts');
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
+  const [exeInfo, setExeInfo] = useState<ExeInfo | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    fetch('/api/download/exe/info')
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data: ExeInfo | null) => {
+        if (active && data) setExeInfo(data);
+      })
+      .catch(() => {
+        if (active) setExeInfo({ exists: false });
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   // Manual Firewall Rule form
   const [zone, setZone] = useState<ZoneId>('underground');
@@ -48,6 +74,11 @@ export function AgentView({
     () => buildPowerShellAgentScript(thresholds, webhookUrl),
     [thresholds, webhookUrl]
   );
+
+  const formatBytes = (bytes?: number) => {
+    if (!bytes) return '—';
+    return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+  };
 
   const handleCopy = async (text: string, key: string) => {
     try {
@@ -126,6 +157,63 @@ export function AgentView({
           </button>
         </div>
       </div>
+
+      {/* Windows 10 Pro x64 Standalone Executable */}
+      <section
+        aria-label="Standalone Windows executable download"
+        className="border border-slate-200 dark:border-[#242D38] bg-white dark:bg-[#11161D] rounded-lg p-5"
+      >
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div className="space-y-1 min-w-0">
+            <div className="inline-flex items-center gap-2 text-sm font-semibold text-slate-900 dark:text-slate-100">
+              <MonitorDown className="w-4 h-4 text-blue-600 dark:text-blue-400 shrink-0" />
+              <span>Windows 10 Pro x64 Executable (.exe)</span>
+            </div>
+            <p className="text-xs text-slate-500 dark:text-slate-400">
+              {exeInfo?.standalone
+                ? 'Running inside the standalone Windows executable build.'
+                : exeInfo?.exists
+                ? `${exeInfo.filename} · ${formatBytes(exeInfo.sizeBytes)} · ${exeInfo.target}`
+                : 'Build the standalone executable with npm run build:exe to enable direct download.'}
+            </p>
+            {exeInfo?.sha256 && (
+              <div className="flex flex-wrap items-center gap-2 pt-1 text-[11px] font-mono text-slate-500 dark:text-slate-400">
+                <span className="truncate max-w-xs sm:max-w-md">
+                  SHA-256: {exeInfo.sha256}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => handleCopy(exeInfo.sha256 ?? '', 'exe-sha256')}
+                  className="inline-flex items-center gap-1 text-blue-600 dark:text-blue-400 hover:underline cursor-pointer shrink-0"
+                >
+                  <Copy className="w-3 h-3" />
+                  {copiedKey === 'exe-sha256' ? 'Copied' : 'Copy'}
+                </button>
+              </div>
+            )}
+          </div>
+
+          {exeInfo?.exists && (
+            <a
+              href="/api/download/exe"
+              download="SentinelWin-win-x64.exe"
+              className="inline-flex items-center justify-center gap-2 px-4 py-2 text-xs font-medium rounded-md bg-blue-600 hover:bg-blue-700 text-white transition-colors whitespace-nowrap shrink-0 self-start md:self-auto"
+            >
+              <Download className="w-3.5 h-3.5" />
+              Download .exe
+            </a>
+          )}
+        </div>
+
+        <div className="mt-3 pt-3 border-t border-slate-100 dark:border-[#1E2631] text-[11px] text-slate-500 dark:text-slate-400 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <span>
+            Double-click <code className="font-mono text-slate-700 dark:text-slate-300">SentinelWin-win-x64.exe</code> on Windows 10 Pro x64 — starts a local server on <code className="font-mono">127.0.0.1:3000</code> and opens your browser automatically.
+          </span>
+          <span className="font-mono text-slate-500 dark:text-slate-400 shrink-0">
+            Rebuild: npm run build:exe
+          </span>
+        </div>
+      </section>
 
       {/* PowerShell Agent Generator */}
       <section

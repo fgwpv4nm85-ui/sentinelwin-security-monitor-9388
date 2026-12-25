@@ -10,7 +10,8 @@ export type NavView =
   | 'flows'
   | 'alerts'
   | 'thresholds'
-  | 'agent';
+  | 'agent'
+  | 'mobile';
 
 export type ThresholdMetric =
   | 'bandwidthMbps'

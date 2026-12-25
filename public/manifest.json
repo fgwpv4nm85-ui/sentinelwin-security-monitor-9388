@@ -1,0 +1,33 @@
+{
+  "id": "/",
+  "name": "SentinelWin Security Monitor",
+  "short_name": "SentinelWin",
+  "description": "Real-time network anomaly detection and threshold alerting across Sector, Intranet, and Underground zones.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "theme_color": "#0B0F14",
+  "background_color": "#0B0F14",
+  "categories": ["security", "utilities", "productivity"],
+  "icons": [
+    {
+      "src": "/pwa-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/pwa-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/pwa-maskable-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

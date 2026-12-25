@@ -1,0 +1,31 @@
+{
+  "appId": "com.sentinelwin.monitor",
+  "appName": "SentinelWin Security Monitor",
+  "webDir": "dist",
+  "backgroundColor": "#0B0F14",
+  "server": {
+    "androidScheme": "https",
+    "iosScheme": "capacitor",
+    "cleartext": false
+  },
+  "android": {
+    "buildOptions": {
+      "releaseType": "AAB"
+    }
+  },
+  "ios": {
+    "contentInset": "always",
+    "scheme": "App"
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchShowDuration": 1200,
+      "backgroundColor": "#0B0F14",
+      "showSpinner": false
+    },
+    "StatusBar": {
+      "style": "DARK",
+      "backgroundColor": "#0B0F14"
+    }
+  }
+}

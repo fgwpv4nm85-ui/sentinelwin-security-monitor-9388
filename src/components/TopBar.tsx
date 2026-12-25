@@ -21,6 +21,7 @@ const VIEW_TITLES: Record<NavView, string> = {
   alerts: 'Alerts',
   thresholds: 'Thresholds',
   agent: 'Agent & Rules',
+  mobile: 'Mobile Apps',
 };
 
 export function TopBar({

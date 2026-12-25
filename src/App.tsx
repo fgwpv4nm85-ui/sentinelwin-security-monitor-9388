@@ -3,6 +3,7 @@ import { X } from 'lucide-react';
 import { AgentView } from './components/AgentView';
 import { AlertsView } from './components/AlertsView';
 import { FlowsView } from './components/FlowsView';
+import { MobileAppsView } from './components/MobileAppsView';
 import { OverviewView } from './components/OverviewView';
 import { Sidebar } from './components/Sidebar';
 import { ThresholdsView } from './components/ThresholdsView';
@@ -580,6 +581,8 @@ export default function App() {
               onDeleteRule={(id) => setRules((prev) => prev.filter((r) => r.id !== id))}
             />
           )}
+
+          {activeView === 'mobile' && <MobileAppsView />}
         </main>
       </div>
 

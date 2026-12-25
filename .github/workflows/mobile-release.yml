@@ -1,0 +1,73 @@
+name: Build Mobile Releases (Play Store & App Store)
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - 'v*'
+
+jobs:
+  android-aab:
+    name: Android Release (.aab / .apk)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Install & Build Web Assets
+        run: |
+          npm ci
+          npm install --no-save @capacitor/core @capacitor/cli @capacitor/android
+          npm run build
+      - name: Sync Capacitor Android
+        run: |
+          if [ ! -d "android" ]; then npx cap add android; fi
+          npx cap sync android
+      - name: Build Android App Bundle (.aab)
+        working-directory: android
+        run: ./gradlew bundleRelease assembleRelease
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sentinelwin-android-release
+          path: |
+            android/app/build/outputs/bundle/release/*.aab
+            android/app/build/outputs/apk/release/*.apk
+
+  ios-archive:
+    name: iOS Release (.xcarchive / .ipa)
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install & Build Web Assets
+        run: |
+          npm ci
+          npm install --no-save @capacitor/core @capacitor/cli @capacitor/ios
+          npm run build
+      - name: Sync Capacitor iOS
+        run: |
+          if [ ! -d "ios" ]; then npx cap add ios; fi
+          npx cap sync ios
+      - name: Build Unsigned iOS Archive
+        working-directory: ios/App
+        run: |
+          xcodebuild -workspace App.xcworkspace \
+            -scheme App \
+            -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -archivePath build/SentinelWin.xcarchive \
+            CODE_SIGNING_ALLOWED=NO \
+            archive
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sentinelwin-ios-xcarchive
+          path: ios/App/build/SentinelWin.xcarchive

@@ -4,6 +4,7 @@ import {
   Network,
   Shield,
   SlidersHorizontal,
+  Smartphone,
   Terminal,
   Waves,
   X,
@@ -28,6 +29,7 @@ const NAV_ITEMS: Array<{ id: NavView; label: string; icon: typeof Activity }> = 
   { id: 'alerts', label: 'Alerts', icon: Bell },
   { id: 'thresholds', label: 'Thresholds', icon: SlidersHorizontal },
   { id: 'agent', label: 'Agent & Rules', icon: Terminal },
+  { id: 'mobile', label: 'Mobile Apps', icon: Smartphone },
 ];
 
 export function Sidebar({
